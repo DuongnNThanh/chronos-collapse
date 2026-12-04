@@ -42,6 +42,9 @@ public class AudioManager : MonoBehaviour
         { "Man_1",      "bgm_man1_phong" },
         { "Man_1_Chem", "bgm_man1_phong" },
         { "Man_1_1914", "bgm_man1_1914" },
+        { "Man_2",      "bgm_man2" },
+        { "Man_4",      "bgm_man1_phong" },
+        { "MainMenu",   "bgm_man1_phong" },
     };
 
     /// <summary>Âm thanh môi trường lặp lại, chồng dưới nhạc nền (tùy chọn).</summary>
@@ -118,6 +121,18 @@ public class AudioManager : MonoBehaviour
         new[] { "ui_dong|ui_click",         "btn_close", "close" },
     };
 
+    /// <summary>Scene bật "tiếng bấm chung" (cách 3). Rỗng = mọi scene.
+    /// Màn 3, 4 đang tự phát tiếng bằng AudioSource riêng nên chưa bật (tránh kêu chồng 2 tiếng).
+    /// Màn nào muốn dùng: thêm tên scene vào đây và đổi tiếng riêng sang AudioManager.Play(...).</summary>
+    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914", "Man_2" };
+
+    /// <summary>Tiếng Màn 2 (do Man2Ui.Sfx / script Màn 2 phát thẳng theo tên). Danh sách để menu kiểm tra liệt kê.</summary>
+    public static readonly string[] Man2Sfx =
+    {
+        "m2_sai", "m2_thanh_cong", "m2_khi_xi", "m2_tim_dap", "m2_tim_ngung", "m2_giot_mau", "m2_mo_khoa", "m2_mo_ruong",
+        "m2_radar_ping", "m2_radar_nhieu", "m2_kim_ap_suat", "m2_van_xoay", "m2_nap_bat_ra", "m2_no_bom", "m2_bom_vo_hieu", "m2_xuyen_thoi_gian",
+    };
+
     /// <summary>Tiếng chung (không theo tên).</summary>
     public const string SfxPickup = "nhat_do|ui_click";        // nhặt vào túi
     public const string SfxSelect = "chon_do|ui_click";        // chọn đồ trong túi
@@ -133,6 +148,7 @@ public class AudioManager : MonoBehaviour
         var set = new SortedSet<string>();
         foreach (var v in ClipTable.Values) foreach (var n in v.Split('|')) set.Add(n);
         foreach (var row in NameSoundTable) foreach (var n in row[0].Split('|')) set.Add(n);
+        foreach (var n in Man2Sfx) set.Add(n);
         foreach (var v in new[] { SfxPickup, SfxSelect, SfxZoom, SfxClose, SfxButton, SfxRoom, SfxDefault }) foreach (var n in v.Split('|')) set.Add(n);
         return set;
     }
@@ -178,6 +194,16 @@ public class AudioManager : MonoBehaviour
         var go = new GameObject("AudioManager");
         DontDestroyOnLoad(go);
         go.AddComponent<AudioManager>();
+        Debug.Log("[AudioManager] Khởi động");
+    }
+
+    // Scene ĐẦU TIÊN khi bấm Play: không dựa vào sự kiện sceneLoaded (project bật "Enter Play Mode Options",
+    // scene được nạp lại từ bản tạm nên sự kiện có thể không tới / tới với mode lạ) -> tự xử lý ngay sau khi scene nạp xong.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AfterFirstScene()
+    {
+        if (Instance == null) Boot();
+        Instance.HandleScene(SceneManager.GetActiveScene());
     }
 
     private void Awake()
@@ -202,18 +228,35 @@ public class AudioManager : MonoBehaviour
     {
         var a = gameObject.AddComponent<AudioSource>();
         a.playOnAwake = false; a.loop = loop; a.spatialBlend = 0f;
-        a.volume = 0f;
+        a.volume = loop ? 0f : 1f;   // nhạc/môi trường bắt đầu từ 0 rồi mờ dần lên; hiệu ứng để 1 (PlayOneShot nhân với volume này)
         return a;
     }
 
+    private Scene lastScene;
+
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single) return;
+        if (mode == LoadSceneMode.Additive) return;
+        HandleScene(scene);
+    }
+
+    /// <summary>Vào scene mới: điền âm thanh trống, đổi nhạc nền. Gọi 2 lần cho cùng 1 scene thì bỏ qua lần sau.</summary>
+    private void HandleScene(Scene scene)
+    {
+        if (!scene.IsValid() || scene == lastScene) return;
+        lastScene = scene;
         FillEmptyClips();
         string m; MusicTable.TryGetValue(scene.name, out m);
-        PlayMusic(Load(m ?? ("bgm_" + scene.name.ToLowerInvariant()), MusicFolder));
+        if (m == null) m = "bgm_" + scene.name.ToLowerInvariant();
+        AudioClip bgm = Load(m, MusicFolder);
+        PlayMusic(bgm);
         string a; AmbienceTable.TryGetValue(scene.name, out a);
-        PlayAmbience(Load(a, MusicFolder));
+        AudioClip amb = Load(a, MusicFolder);
+        PlayAmbience(amb);
+        Debug.Log("[AudioManager] scene '" + scene.name + "': nhạc nền = " + (bgm != null ? bgm.name : "(không có file " + m + ")") +
+                  (a != null ? ", môi trường = " + (amb != null ? amb.name : "(không có file " + a + ")") : "") +
+                  ", âm lượng nhạc " + MusicVolume.ToString("0.00") + " / hiệu ứng " + SfxVolume.ToString("0.00") +
+                  (FindAnyObjectByType<AudioListener>() == null ? "  !! SCENE KHÔNG CÓ AudioListener -> không nghe được gì" : ""));
     }
 
     // ------------------------------------------------------------------ HIỆU ỨNG
@@ -248,7 +291,11 @@ public class AudioManager : MonoBehaviour
         musicActive = 1 - musicActive;
         AudioSource to = music[musicActive];
         to.Stop(); to.clip = clip; to.volume = 0f;
-        if (clip != null) to.Play();
+        if (clip != null)
+        {
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            to.Play();
+        }
         float startFrom = from.volume;
         for (float t = 0f; t < musicFade; t += Time.unscaledDeltaTime)
         {
@@ -317,6 +364,7 @@ public class AudioManager : MonoBehaviour
     {
         var p = Pointer.current;
         if (p == null || !p.press.wasPressedThisFrame) return;
+        if (ClickSoundScenes.Count > 0 && !ClickSoundScenes.Contains(SceneManager.GetActiveScene().name)) { pressTarget = null; return; }
         pressPos = p.position.ReadValue();
         pressWasUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         // Vật 2D ngoài phòng: OnMouseDown đã chạy TRƯỚC Update -> vật nào đang sáng viền (con trỏ đang ở trên) là vật vừa bấm.
@@ -421,7 +469,7 @@ public class AudioManager : MonoBehaviour
     private void FillEmptyClips()
     {
         const BindingFlags F = BindingFlags.Instance | BindingFlags.Public;
-        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
         {
             if (mb == null) continue;
             System.Type t = mb.GetType();
