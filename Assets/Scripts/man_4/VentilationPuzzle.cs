@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 /// <summary>
@@ -74,6 +75,9 @@ public class VentilationPuzzle : MonoBehaviour, IWorldItemDropTarget
     public TextMeshProUGUI endingQuoteText;
     public GameObject finishBadge;
 
+    [Header("--- Chuyển sang Màn 5 ---")]
+    public float delayBeforeLoadMan5 = 4.0f;
+
     [Header("--- Âm thanh ---")]
     public AudioSource audioSource;
     public AudioClip fanSpinSfx;
@@ -95,6 +99,7 @@ public class VentilationPuzzle : MonoBehaviour, IWorldItemDropTarget
     private float fanSpinSpeed = 0f;
     private bool isCutsceneStarted = false;
     private bool isGlitchedAway = false;
+    private bool isLoadingNextLevel = false;
     private readonly List<MistParticle> mistParticles = new List<MistParticle>();
 
     private static Sprite cachedSoftSmokeSprite;
@@ -1016,6 +1021,28 @@ public class VentilationPuzzle : MonoBehaviour, IWorldItemDropTarget
 
         Man4DialogueUI.EnsureInstance()?.ShowImmediate(
             "Dịch bệnh đã chấm dứt, nhưng cái giá phải trả là sự tồn tại của chính con gái tôi... Đã đến lúc bước vào Màn 5 đối diện với Cỗ máy thời gian.", 0f);
+
+        if (delayBeforeLoadMan5 > 0f)
+            yield return new WaitForSeconds(delayBeforeLoadMan5);
+
+        ProceedToMan5();
+    }
+
+    public void ProceedToMan5()
+    {
+        if (isLoadingNextLevel) return;
+        isLoadingNextLevel = true;
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.CompleteCurrentLevel();
+        }
+        else
+        {
+            if (InventoryManager.Instance != null)
+                InventoryManager.Instance.ClearAllItems();
+            SceneManager.LoadScene("Man_5");
+        }
     }
 
     private IEnumerator SpawnAscendingSpiritWispsRoutine(float totalDuration)

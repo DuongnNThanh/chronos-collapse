@@ -6,15 +6,15 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menu chính (scene MainMenu): Tiếp tục / Chọn màn / Cài đặt / Thoát. Toàn bộ giao diện dựng bằng code lúc chạy.
-/// Ảnh nền: Resources/Menu/menu_nen.png; ảnh nhỏ các màn: Resources/Menu/thumb_1..4.png (thiếu ảnh thì thẻ chỉ có nền tối).
+/// Ảnh nền: Resources/Menu/menu_nen.png; ảnh nhỏ các màn: Resources/Menu/thumb_1..5.png (thiếu ảnh thì thẻ chỉ có nền tối).
 /// Tiến độ: SaveManager (màn + phase lần cuối) và PlayerPrefs "UnlockedLevel" (màn cao nhất đã mở khóa, do GameManager ghi).
 /// </summary>
 public class MainMenuController : MonoBehaviour
 {
     private static readonly string[] LevelScenes = { "Man_1_Chem", "Man_2", "Man_3", "Man_4", "Man_5" };
-    private static readonly string[] LevelSubtitles = { "Sarajevo, 1914", "Boong-ke, 1918", "Nghịch lý quyền lực", "Phòng thí nghiệm", "Sắp ra mắt" };
+    private static readonly string[] LevelSubtitles = { "Sarajevo, 1914", "Boong-ke, 1918", "Nghịch lý quyền lực", "Phòng thí nghiệm", "Cỗ máy thời gian" };
     private const string PrefUnlockAll = "menu_unlock_all";
-    private const int ComingSoonLevel = 5;                          // Màn 5 chưa có nội dung
+    private const int ComingSoonLevel = -1;                         // Đã mở khóa Màn 5
 
     private Canvas canvas;
     private GameObject mainView, levelsView, settingsView;
