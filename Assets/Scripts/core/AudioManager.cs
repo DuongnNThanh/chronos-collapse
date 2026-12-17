@@ -44,6 +44,7 @@ public class AudioManager : MonoBehaviour
         { "Man_1_1914", "bgm_man1_1914" },
         { "Man_2",      "bgm_man2" },
         { "Man_4",      "bgm_man1_phong" },
+        { "Man_5",      "bgm_man1_phong" },
         { "MainMenu",   "bgm_man1_phong" },
     };
 
@@ -124,7 +125,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>Scene bật "tiếng bấm chung" (cách 3). Rỗng = mọi scene.
     /// Màn 3, 4 đang tự phát tiếng bằng AudioSource riêng nên chưa bật (tránh kêu chồng 2 tiếng).
     /// Màn nào muốn dùng: thêm tên scene vào đây và đổi tiếng riêng sang AudioManager.Play(...).</summary>
-    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914", "Man_2" };
+    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914", "Man_2", "Man_5" };
 
     /// <summary>Tiếng Màn 2 (do Man2Ui.Sfx / script Màn 2 phát thẳng theo tên). Danh sách để menu kiểm tra liệt kê.</summary>
     public static readonly string[] Man2Sfx =
