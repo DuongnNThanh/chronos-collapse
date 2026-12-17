@@ -1584,6 +1584,8 @@ MonoBehaviour:
   roomRight: {fileID: 1044780914}
   roomLeft: {fileID: 420959813}
   roomDeskZoom: {fileID: 0}
+  enableLabRoom: 0
+  roomLab: {fileID: 0}
 --- !u!1 &322754385
 GameObject:
   m_ObjectHideFlags: 0
@@ -1909,8 +1911,7 @@ Transform:
   m_LocalPosition: {x: 4.02, y: -0.79, z: 0}
   m_LocalScale: {x: 1.22, y: 1.22, z: 1.22}
   m_ConstrainProportionsScale: 1
-  m_Children:
-  - {fileID: 2121532120}
+  m_Children: []
   m_Father: {fileID: 685182830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!58 &470096296
@@ -2018,7 +2019,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 470096294}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b4d2c5f623ca4644b941e0ed0e4cdab, type: 3}
+  m_Script: {fileID: 11500000, guid: 25c3e21c38006dc499a01060e6e72b07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnergyCoreChoiceManager
   hideCoreUntilHanoiSolved: 1
@@ -2028,15 +2029,18 @@ MonoBehaviour:
   machineLock: {fileID: 9050972}
   handsOverlayPanel: {fileID: 494518264}
   dimBackdropGroup: {fileID: 213874384}
-  dimTargetAlpha: 0.759
+  dimTargetAlpha: 0.72
   leftHammerHand: {fileID: 2010266833}
   rightWrenchHand: {fileID: 1931748057}
-  hudObjectsToHide: []
+  hudObjectsToHide:
+  - {fileID: 1551669430}
+  - {fileID: 596532015}
+  - {fileID: 880518841}
   centerChoiceText: {fileID: 1381305550}
   centerTextGroup: {fileID: 1381305549}
   textFadeSpeed: 12
   raiseStartOffsetY: -480
-  raiseDuration: 0.75
+  raiseDuration: 2
   blackVoidStageGroup: {fileID: 1122852536}
   focusSortingLayerName: Default
   focusSortingOrder: 200
@@ -2052,26 +2056,26 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   coreShatterFinalSFX: {fileID: 0}
-  hitInterval: 0.75
+  hitInterval: 1.5
   blackScreenFader: {fileID: 1649798670}
-  ending2PreRevealDelay: 0.25
+  ending2PreRevealDelay: 1
   ending2PanelGroup: {fileID: 1180874899}
   ending2QuoteText: {fileID: 1390129068}
   ending2QuoteGroup: {fileID: 1390129070}
   ending2QuoteContent: "Ending 2: V\u1EADn m\u1EC7nh l\xE0 b\u1EA5t bi\u1EBFn\n\u0110\xF4i khi, bu\xF4ng b\u1ECF m\u1EDBi l\xE0 s\u1EF1 l\u1EF1a ch\u1ECDn t\u1ED1t nh\u1EA5t"
   ending2ImageFadeDuration: 1.2
   ending2QuoteFadeDuration: 1
-  ending2QuoteDelay: 0.35
+  ending2QuoteDelay: 1
   whiteFlashScreenGroup: {fileID: 1692804013}
   wrenchTurnSFX: {fileID: 0}
   coreOverloadHumSFX: {fileID: 0}
   whiteoutBlastSFX: {fileID: 0}
-  whiteFlashDuration: 1.4
-  ending1PreRevealDelay: 0.2
+  whiteFlashDuration: 2
+  ending1PreRevealDelay: 1
   ending1Text: {fileID: 622130840}
   ending1TextGroup: {fileID: 622130839}
   ending1Title: "Ending 1: V\xF4 \u0111\u1ECBnh v\xE0 h\u01B0 v\xF4"
-  ending1TextFadeDuration: 0
+  ending1TextFadeDuration: 1
   coreRevealSFX: {fileID: 0}
   raiseHandsSFX: {fileID: 0}
   hoverTickSFX: {fileID: 0}
@@ -3318,7 +3322,8 @@ Transform:
   m_LocalPosition: {x: 7.81, y: 3.05, z: 0}
   m_LocalScale: {x: 0.76, y: 0.19, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2121532120}
   m_Father: {fileID: 685182830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &872190283
@@ -4273,6 +4278,7 @@ MonoBehaviour:
   targetUIImage: {fileID: 0}
   targetSprite: {fileID: 0}
   spriteAfterPickup: {fileID: 0}
+  pickupSfx: {fileID: 0}
 --- !u!61 &1179889798
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5580,6 +5586,7 @@ GameObject:
   - component: {fileID: 1692804015}
   - component: {fileID: 1692804014}
   - component: {fileID: 1692804013}
+  - component: {fileID: 1692804016}
   m_Layer: 5
   m_Name: White_Flash_Panel
   m_TagString: Untagged
@@ -5657,6 +5664,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1692804011}
   m_CullTransparentMesh: 1
+--- !u!223 &1692804016
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692804011}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 300
+  m_TargetDisplay: 0
 --- !u!1 &1796034813
 GameObject:
   m_ObjectHideFlags: 0
@@ -6271,6 +6302,7 @@ MonoBehaviour:
   targetUIImage: {fileID: 0}
   targetSprite: {fileID: 0}
   spriteAfterPickup: {fileID: 0}
+  pickupSfx: {fileID: 0}
 --- !u!61 &1820080371
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -6363,9 +6395,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 3f13fc01fa9e0974888db85dfdba50e6, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.633
+  m_Volume: 0.813
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -7341,12 +7373,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2121532119}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.9868426, y: -20.210527, z: 0}
+  m_LocalScale: {x: 1.6052634, y: 6.4210534, z: 1.22}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 470096295}
+  m_Father: {fileID: 872190282}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2121532121
 SpriteRenderer:
